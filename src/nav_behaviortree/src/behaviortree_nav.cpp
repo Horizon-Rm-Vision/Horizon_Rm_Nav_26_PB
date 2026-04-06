@@ -1,0 +1,62 @@
+#include "behaviortree_cpp/bt_factory.h"
+#include "behaviortree_cpp/loggers/groot2_publisher.h"
+#include "behaviortree_cpp/xml_parsing.h"
+#include <iostream>
+#include "nav_behaviortree/navtogo.hpp"
+#include "nav_behaviortree/waypoint.hpp"
+// #include "nav_behaviortree/behavior.hpp"
+#include "nav_behaviortree/ifattack.hpp"
+#include "nav_behaviortree/ifgohome.hpp"
+#include "nav_behaviortree/ifstart.hpp"
+#include "nav_behaviortree/topic2black.hpp"
+#include "nav_behaviortree/wait.hpp"
+#include "nav_behaviortree/changemode.hpp"
+#include "rclcpp/rclcpp.hpp"
+#include "nav_behaviortree/ifbttack.hpp"
+
+int main(int argc, char *argv[])
+{
+    rclcpp::init(argc, argv);
+    
+    // 创建节点
+    auto node = rclcpp::Node::make_shared("behaviortree_nav");
+    
+    // BT::Blackboard::Ptr blackboard = BT::Blackboard::create();
+    // 声明参数
+    node->declare_parameter("tree_xml_file", "/home/horizon/ros_ws6/src/nav_behaviortree/tree/nav.xml");
+    
+    // 获取参数
+    std::string tree_xml_file;
+    node->get_parameter("tree_xml_file", tree_xml_file);
+    
+    // 创建行为树工厂
+    BT::BehaviorTreeFactory factory;
+    
+    
+    // 注册自定义节点
+    factory.registerNodeType<behaviortree_nav::GetWaypointByNameAndNavigate>("GetWaypointByNameAndNavigate");
+    factory.registerNodeType<behaviortree_nav::ifattack>("ifattack");
+    factory.registerNodeType<behaviortree_nav::ifGoHome>("ifGoHome");
+    factory.registerNodeType<behaviortree_nav::ifStart>("ifStart");
+    factory.registerNodeType<behaviortree_nav::topic2black>("topic2black");
+    factory.registerNodeType<behaviortree_nav::Wait>("Wait");
+    factory.registerNodeType<behaviortree_nav::WaypointByName>("WaypointByName");
+    factory.registerNodeType<behaviortree_nav::changeMode>("changeMode");
+    factory.registerNodeType<behaviortree_nav::cfbttack>("cfbttack");
+    // 从XML文件加载行为树
+    RCLCPP_INFO(node->get_logger(), "Loading behavior tree from file: %s", tree_xml_file.c_str());
+    auto tree = factory.createTreeFromFile(tree_xml_file);
+    // BT::Tree tree = factory.createTreeFromFile(tree_xml_file, blackboard);
+    
+    // 创建Groot2监控器（可选）
+    auto groot_monitor = std::make_unique<BT::Groot2Publisher>(tree, 1800);
+    // std::thread bt_thread([&]() { tree.tickWhileRunning(); });
+
+    // rclcpp::spin(node);  // 主线程处理ROS消息
+    // // 执行行为树
+    tree.tickWhileRunning();
+    rclcpp::shutdown();
+    // rclcpp::shutdown();
+    // bt_thread.join();
+    return 0;
+}
