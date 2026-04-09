@@ -19,7 +19,7 @@
 using NavigateThroughPoses = nav2_msgs::action::NavigateThroughPoses;
 
 namespace behaviortree_nav {
-
+//
 // 通过9个航点名称获取航点信息并进行连续导航
 // 前8个为路过点（不减速），第9个为停止点
 class WaypointByName : public BT::SyncActionNode
@@ -63,42 +63,18 @@ public:
             BT::InputPort<std::string>("waypoint_name1"),
             BT::InputPort<std::string>("waypoint_name2"),
             BT::InputPort<std::string>("waypoint_name3"),
-            BT::InputPort<std::string>("waypoint_name4"),
-            BT::InputPort<std::string>("waypoint_name5"),
-            BT::InputPort<std::string>("waypoint_name6"),
-            BT::InputPort<std::string>("waypoint_name7"),
-            BT::InputPort<std::string>("waypoint_name8"),
-            BT::InputPort<std::string>("waypoint_name9"),
-            BT::InputPort<std::string>("waypoint_name10"),
-            BT::InputPort<std::string>("waypoint_name11"),
-            BT::InputPort<std::string>("waypoint_name12"),
-            BT::InputPort<std::string>("waypoint_name13"),
-            BT::InputPort<std::string>("waypoint_name14"),
-            BT::InputPort<std::string>("waypoint_name15"),
-            BT::InputPort<std::string>("waypoint_name16")
+            BT::InputPort<std::string>("waypoint_name4")
         }; 
     }
 
     BT::NodeStatus tick() override
     {
         // 从输入端口获取9个航点名称
-        std::vector<std::string> waypoint_names(16);
+        std::vector<std::string> waypoint_names(4);
         if (!getInput("waypoint_name1", waypoint_names[0]) ||
             !getInput("waypoint_name2", waypoint_names[1]) ||
             !getInput("waypoint_name3", waypoint_names[2]) ||
-            !getInput("waypoint_name4", waypoint_names[3]) ||
-            !getInput("waypoint_name5", waypoint_names[4]) ||
-            !getInput("waypoint_name6", waypoint_names[5]) ||
-            !getInput("waypoint_name7", waypoint_names[6]) ||
-            !getInput("waypoint_name8", waypoint_names[7]) ||
-            !getInput("waypoint_name9", waypoint_names[8]) ||
-            !getInput("waypoint_name10", waypoint_names[9]) ||
-            !getInput("waypoint_name11", waypoint_names[10]) ||
-            !getInput("waypoint_name12", waypoint_names[11]) ||
-            !getInput("waypoint_name13", waypoint_names[12])||
-            !getInput("waypoint_name14", waypoint_names[13])||
-            !getInput("waypoint_name15", waypoint_names[14])||
-            !getInput("waypoint_name16", waypoint_names[15]))
+            !getInput("waypoint_name4", waypoint_names[3]))
         {
             RCLCPP_ERROR(node_->get_logger(), "Missing required input [waypoint_nameX]");
             return BT::NodeStatus::FAILURE;

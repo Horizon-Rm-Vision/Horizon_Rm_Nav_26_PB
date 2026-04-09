@@ -18,7 +18,6 @@ set(THIS_PACKAGE_INCLUDE_DEPENDS
     rclcpp_action
     rclcpp_components
     nav2_msgs
-    pb_rm_interfaces
     sp_msgs
 )
 

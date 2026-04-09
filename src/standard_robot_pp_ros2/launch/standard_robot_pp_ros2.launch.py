@@ -37,6 +37,8 @@ def generate_launch_description():
     pkg_pb2025_robot_description_dir = get_package_share_directory(
         "pb2025_robot_description"
     )
+
+    # Create the launch configuration variables
     namespace = LaunchConfiguration("namespace")
     params_file = LaunchConfiguration("params_file")
     robot_name = LaunchConfiguration("robot_name")
@@ -142,14 +144,20 @@ def generate_launch_description():
     )
     # Create the launch description and populate
     ld = LaunchDescription()
+
+    # Set environment variables
     ld.add_action(stdout_linebuf_envvar)
     ld.add_action(colorized_output_envvar)
+
+    # Declare the launch options
     ld.add_action(declare_namespace_cmd)
     ld.add_action(declare_params_file_cmd)
     ld.add_action(declare_robot_name_cmd)
     ld.add_action(declare_use_rviz_cmd)
     ld.add_action(declare_use_respawn_cmd)
     ld.add_action(declare_log_level_cmd)
+
+    # Add the actions to launch all of nodes
     ld.add_action(bringup_cmd_group)
 
     return ld
