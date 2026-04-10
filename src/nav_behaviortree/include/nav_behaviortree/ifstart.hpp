@@ -23,18 +23,18 @@ class ifStart : public BT::ConditionNode
     static BT::PortsList providedPorts()
     {
         return BT::PortsList{
-            BT::InputPort<int>("game_status")
+            BT::InputPort<int>("game_progress")
         };
     }
     BT::NodeStatus tick() override
     {
-        int game_status;
-        if(!getInput("game_status",game_status))
+        int game_progress;
+        if(!getInput("game_progress",game_progress))
         {
             RCLCPP_INFO(node_->get_logger(),"cant get input game_status");
             return BT::NodeStatus::FAILURE;
         }
-        switch(game_status)
+        switch(game_progress)
         {
             case 0:
                 return BT::NodeStatus::FAILURE;
@@ -43,7 +43,7 @@ class ifStart : public BT::ConditionNode
             case 4:
                 return BT::NodeStatus::SUCCESS;
             default:
-                RCLCPP_ERROR(node_->get_logger(),"unknown game_status value: %d",game_status);
+                RCLCPP_ERROR(node_->get_logger(),"unknown game_status value: %d",game_progress);
                 return BT::NodeStatus::FAILURE;
         }
     }

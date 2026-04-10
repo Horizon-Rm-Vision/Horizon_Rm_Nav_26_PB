@@ -23,24 +23,24 @@ class ifattack : public BT::ConditionNode
         static BT::PortsList providedPorts()
         {
             return{
-                BT::InputPort<int>("blood"),
-                BT::InputPort<int>("bullets")
+                BT::InputPort<int>("current_hp"),
+                BT::InputPort<int>("stage_remain_time")
             };
         }
         BT::NodeStatus tick() override
         {
-            int blood,bullets;
-            if(!getInput("blood",blood))
+            int current_hp,stage_remain_time;
+            if(!getInput("current_hp",current_hp))
             {
                 RCLCPP_ERROR(node_->get_logger(),"cant get input blood");
                 return BT::NodeStatus::FAILURE;
             }
-            if(!getInput("bullets",bullets))
+            if(!getInput("stage_remain_time",stage_remain_time))
             {
                 RCLCPP_ERROR(node_->get_logger(),"cant get input bullets");
                 return BT::NodeStatus::FAILURE;
             }
-            if(blood>=300)
+            if(current_hp>=300)
             {
                 return BT::NodeStatus::SUCCESS;
             }

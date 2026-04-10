@@ -23,22 +23,22 @@ class ifGoHome : public BT::ConditionNode
     static BT::PortsList providedPorts()
     {
         return{
-            BT::InputPort<int>("blood"),
-            BT::InputPort<int>("bullets")
+            BT::InputPort<int>("current_hp"),
+            BT::InputPort<int>("stage_remain_time")
         };
     }
     BT::NodeStatus tick() override
     {
-        int blood,bullets;
-        if(!getInput("blood",blood))
+        int current_hp,stage_remain_time;
+        if(!getInput("current_hp",current_hp))
         {
             RCLCPP_ERROR(node_->get_logger(),"cant get input blood");
             return BT::NodeStatus::FAILURE;
         }
         else
         {
-            RCLCPP_INFO(node_->get_logger(),"ifGoHome: blood=%d",blood);
-            if(blood<100)
+            RCLCPP_INFO(node_->get_logger(),"ifGoHome: blood=%d",current_hp);
+            if(current_hp<100)
             {
                 return BT::NodeStatus::SUCCESS;
                 RCLCPP_INFO(node_->get_logger(),"ifGoHome: go home");

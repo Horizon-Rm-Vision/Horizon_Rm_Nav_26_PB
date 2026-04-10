@@ -28,14 +28,28 @@ class topic2black : public BT::SyncActionNode{
         };
     }
     void topic_callback(const sp_msgs::msg::NavStatusMsg::SharedPtr msg){
-        int blood,bullets,game_status;
-        blood = msg->blood;
-        bullets = msg->bullet;
-        game_status = msg->game_status;
-        setOutput<int>("blood",blood);
-        setOutput<int>("bullets", bullets);
-        setOutput<int>("game_status", game_status);
-        std::cout<<"topic2black: "<<blood<<" "<<bullets<<" "<<game_status<<std::endl;
+        int game_progress,stage_remain_time,current_hp,ally_outpost_hp,state,energy_state;
+        float x,y,angle;
+        game_progress = msg->game_progress;
+        stage_remain_time = msg->stage_remain_time;
+        current_hp = msg->current_hp;
+        ally_outpost_hp =msg->ally_outpost_hp;
+        x = msg->x;
+        y = msg->y;
+        angle = msg->angle;
+        state = msg->state;
+        energy_state = msg->energy_state;
+        setOutput<int>("game_progress",game_progress);
+        setOutput<int>("stage_remain_time", stage_remain_time);
+        setOutput<int>("current_hp", current_hp);
+        setOutput<int>("ally_outpost_hp",ally_outpost_hp);
+        setOutput<float>("x",x);
+        setOutput<float>("y",y);
+        setOutput<float>("angle",angle);
+        setOutput<int>("state",state);
+        setOutput<int>("energy_state",energy_state);
+        std::cout<<"topic2black: "<<game_progress<<" "<<stage_remain_time<<" "<<current_hp<<ally_outpost_hp<<std::endl;
+        std::cout<<x<<""<<y<<""<<angle<<""<<state<<""<<energy_state<<std::endl;
     }
     BT::NodeStatus tick() override
         {

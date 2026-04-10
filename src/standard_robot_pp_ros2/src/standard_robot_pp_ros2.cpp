@@ -859,5 +859,5 @@ bool StandardRobotPpRos2Node::callTriggerService(const std::string & service_nam
 
 }  // namespace standard_robot_pp_ros2
 
-#include "rclcpp_components/register_node_macro.hpp"
-RCLCPP_COMPONENTS_REGISTER_NODE(standard_robot_pp_ros2::StandardRobotPpRos2Node)
+// #include "rclcpp_components/register_node_macro.hpp"
+// RCLCPP_COMPONENTS_REGISTER_NODE(standard_robot_pp_ros2::StandardRobotPpRos2Node)
