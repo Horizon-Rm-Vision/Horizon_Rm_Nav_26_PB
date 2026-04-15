@@ -10,6 +10,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_action/rclcpp_action.hpp"
 #include "std_msgs/msg/string.hpp"
+#include "std_msgs/msg/float64.hpp"
 #include "sp_msgs/sp_msgs/msg/nav_status_msg.hpp"
 namespace behaviortree_nav {
 class topic2black : public BT::SyncActionNode{
@@ -19,12 +20,20 @@ class topic2black : public BT::SyncActionNode{
     {
         node_ = rclcpp::Node::make_shared("behaviortree_nav");
         subscriber_ = node_->create_subscription<sp_msgs::msg::NavStatusMsg>("judge_data",10,std::bind(&topic2black::topic_callback,this,std::placeholders::_1));
+        subscriber1_ = node_->create_subscription<std_msgs::msg::Float64>("yaw_angle",10,std::bind(&topic2black::yaw_callback,this,std::placeholders::_1));
     }
     static BT::PortsList providedPorts(){
         return {
-            BT::OutputPort<int>("blood"),
-            BT::OutputPort<int>("bullets"),
-            BT::OutputPort<int>("game_status"),
+            BT::OutputPort<int>("game_progress"),
+            BT::OutputPort<int>("stage_remain_time"),
+            BT::OutputPort<int>("current_hp"),
+            BT::OutputPort<int>("ally_outpost_hp"),
+            BT::OutputPort<float>("x"),
+            BT::OutputPort<float>("y"),
+            BT::OutputPort<float>("angle"),
+            BT::OutputPort<int>("state"),
+            BT::OutputPort<int>("energy_state"),
+            BT::OutputPort<float>("yaw")
         };
     }
     void topic_callback(const sp_msgs::msg::NavStatusMsg::SharedPtr msg){
@@ -51,6 +60,10 @@ class topic2black : public BT::SyncActionNode{
         std::cout<<"topic2black: "<<game_progress<<" "<<stage_remain_time<<" "<<current_hp<<ally_outpost_hp<<std::endl;
         std::cout<<x<<""<<y<<""<<angle<<""<<state<<""<<energy_state<<std::endl;
     }
+    void yaw_callback(const std_msgs::msg::Float64::SharedPtr msg){
+        float yaw = msg->data;
+        setOutput<float>("yaw",yaw);
+    }
     BT::NodeStatus tick() override
         {
             rclcpp::spin_some(node_);
@@ -59,6 +72,7 @@ class topic2black : public BT::SyncActionNode{
 private:
     rclcpp::Node::SharedPtr node_;
     rclcpp::Subscription<sp_msgs::msg::NavStatusMsg>::SharedPtr subscriber_;
+    rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr subscriber1_;
 };
 }
 #endif

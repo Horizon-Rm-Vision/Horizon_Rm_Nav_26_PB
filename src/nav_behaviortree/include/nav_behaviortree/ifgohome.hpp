@@ -29,7 +29,7 @@ class ifGoHome : public BT::ConditionNode
     }
     BT::NodeStatus tick() override
     {
-        int current_hp,stage_remain_time;
+        int current_hp;
         if(!getInput("current_hp",current_hp))
         {
             RCLCPP_ERROR(node_->get_logger(),"cant get input blood");
