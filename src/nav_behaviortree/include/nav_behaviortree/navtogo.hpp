@@ -1,5 +1,5 @@
-#ifndef TOPIC2BLACK_HPP
-#define TOPIC2BLACK_HPP
+#ifndef NAVTOGO_HPP
+#define NAVTOGO_HPP
 #include "behaviortree_cpp/bt_factory.h"
 #include "behaviortree_cpp/loggers/groot2_publisher.h"
 #include <iostream>
@@ -21,6 +21,7 @@ private:
     rclcpp::Node::SharedPtr node_;
     rclcpp::Client<wp_map_tools::srv::GetWaypointByName>::SharedPtr client_;
     rclcpp_action::Client<NavigationAction>::SharedPtr nav_client_;
+    rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr publisher_;
 
 public:
     GetWaypointByNameAndNavigate(const std::string& name, const BT::NodeConfiguration& config)
@@ -29,24 +30,33 @@ public:
         node_ = rclcpp::Node::make_shared("behaviortree_nav");
         client_ = node_->create_client<wp_map_tools::srv::GetWaypointByName>("waterplus/get_waypoint_name");
         nav_client_ = rclcpp_action::create_client<NavigationAction>(node_, "navigate_to_pose");
+        publisher_ = node_->create_publisher<geometry_msgs::msg::Twist>("cmd_vel", 10);
     }
 
     static BT::PortsList providedPorts()
     {
-        return { BT::InputPort<std::string>("waypoint_name") };
+        return { BT::InputPort<std::string>("waypoint_name"),
+                 BT::InputPort<int>("z"),
+                 BT::OutputPort<int>("ifcross")
+         };
     }
 
     BT::NodeStatus tick() override
     {
         // 从输入端口获取航点名称
         std::string waypoint_name;
+        geometry_msgs::msg::Twist twist_msg;
         if (!getInput("waypoint_name", waypoint_name))
         {
             RCLCPP_ERROR(node_->get_logger(), "Missing required input [waypoint_name]");
             return BT::NodeStatus::FAILURE;
         }
-
-        // 等待服务可用
+        if(!getInput("z",twist_msg.angular.z))
+        {
+            RCLCPP_ERROR(node_->get_logger(), "Missing required input [z]");
+            return BT::NodeStatus::FAILURE;
+        }
+        publisher_->publish(twist_msg);
         while (!client_->wait_for_service(std::chrono::seconds(1)))
         {
             if (!rclcpp::ok())

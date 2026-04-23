@@ -8,9 +8,12 @@
 #include "nav_behaviortree/ifgohome.hpp"
 #include "nav_behaviortree/ifstart.hpp"
 #include "nav_behaviortree/topic2black.hpp"
-#include "nav_behaviortree/wait.hpp"
 #include "nav_behaviortree/changemode.hpp"
 #include "nav_behaviortree/gimbalcontrol.hpp"
+#include "nav_behaviortree/crhome.hpp"
+#include "nav_behaviortree/crossqf.hpp"
+#include "nav_behaviortree/checktime.hpp"
+#include "nav_behaviortree/checkifcross.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/float64.hpp"
 int main(int argc, char *argv[])
@@ -38,10 +41,14 @@ int main(int argc, char *argv[])
     factory.registerNodeType<behaviortree_nav::ifGoHome>("ifGoHome");
     factory.registerNodeType<behaviortree_nav::ifStart>("ifStart");
     factory.registerNodeType<behaviortree_nav::topic2black>("topic2black");
-    factory.registerNodeType<behaviortree_nav::Wait>("Wait");
+    // factory.registerNodeType<behaviortree_nav::Wait>("Wait");
     factory.registerNodeType<behaviortree_nav::WaypointByName>("WaypointByName");
     factory.registerNodeType<behaviortree_nav::changeMode>("changeMode");
     factory.registerNodeType<behaviortree_nav::CheckGimbalControl>("CheckGimbalControl");
+    factory.registerNodeType<behaviortree_nav::CrHome>("CrHome");
+    factory.registerNodeType<behaviortree_nav::CrossQF>("CrossQF");
+    factory.registerNodeType<behaviortree_nav::CheckTime>("CheckTime");
+    factory.registerNodeType<behaviortree_nav::CheckIfCross>("CheckIfCross");
     // 从XML文件加载行为树
     RCLCPP_INFO(node->get_logger(), "Loading behavior tree from file: %s", tree_xml_file.c_str());
     auto tree = factory.createTreeFromFile(tree_xml_file);

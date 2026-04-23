@@ -33,11 +33,12 @@ class topic2black : public BT::SyncActionNode{
             BT::OutputPort<float>("angle"),
             BT::OutputPort<int>("state"),
             BT::OutputPort<int>("energy_state"),
-            BT::OutputPort<float>("yaw")
+            BT::OutputPort<float>("yaw"),
+            BT::OutputPort<int>("bullets")
         };
     }
     void topic_callback(const sp_msgs::msg::NavStatusMsg::SharedPtr msg){
-        int game_progress,stage_remain_time,current_hp,ally_outpost_hp,state,energy_state;
+        int game_progress,stage_remain_time,current_hp,ally_outpost_hp,state,energy_state,bullets;
         float x,y,angle;
         game_progress = msg->game_progress;
         stage_remain_time = msg->stage_remain_time;
@@ -48,6 +49,7 @@ class topic2black : public BT::SyncActionNode{
         angle = msg->angle;
         state = msg->state;
         energy_state = msg->energy_state;
+        bullets = msg->bullets;
         setOutput<int>("game_progress",game_progress);
         setOutput<int>("stage_remain_time", stage_remain_time);
         setOutput<int>("current_hp", current_hp);
@@ -57,8 +59,9 @@ class topic2black : public BT::SyncActionNode{
         setOutput<float>("angle",angle);
         setOutput<int>("state",state);
         setOutput<int>("energy_state",energy_state);
-        std::cout<<"topic2black: "<<game_progress<<" "<<stage_remain_time<<" "<<current_hp<<ally_outpost_hp<<std::endl;
-        std::cout<<x<<""<<y<<""<<angle<<""<<state<<""<<energy_state<<std::endl;
+        setOutput<int>("bullets",bullets);
+        std::cout<<"topic2black: "<<game_progress<<" "<<stage_remain_time<<" "<<current_hp<<" "<<ally_outpost_hp<<" "<<std::endl;
+        std::cout<<x<<" "<<y<<" "<<angle<<" "<<state<<" "<<energy_state<<" "<<bullets<<std::endl;
     }
     void yaw_callback(const std_msgs::msg::Float64::SharedPtr msg){
         float yaw = msg->data;

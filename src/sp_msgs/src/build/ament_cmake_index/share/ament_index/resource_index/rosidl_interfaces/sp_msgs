@@ -1,0 +1,8 @@
+msg/AutoaimTargetMsg.idl
+msg/AutoaimTargetMsg.msg
+msg/EnemyStatusMsg.idl
+msg/EnemyStatusMsg.msg
+msg/NavStatusMsg.idl
+msg/NavStatusMsg.msg
+msg/NavVelocityMsg.idl
+msg/NavVelocityMsg.msg

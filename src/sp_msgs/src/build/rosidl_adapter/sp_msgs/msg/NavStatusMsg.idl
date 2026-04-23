@@ -1,0 +1,30 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from sp_msgs/msg/NavStatusMsg.msg
+// generated code does not contain a copyright notice
+
+
+module sp_msgs {
+  module msg {
+    struct NavStatusMsg {
+      uint8 game_progress;
+
+      uint16 stage_remain_time;
+
+      uint16 current_hp;
+
+      uint16 ally_outpost_hp;
+
+      float x;
+
+      float y;
+
+      uint8 bullets;
+
+      float angle;
+
+      uint8 state;
+
+      uint8 energy_state;
+    };
+  };
+};

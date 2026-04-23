@@ -1,0 +1,9 @@
+{
+  "package_name": "sp_msgs",
+  "non_idl_tuples": [
+    "/home/han/Git_WorkSpace/Horizon_Rm_Vision_26_SP/sp_msgs/src:msg/AutoaimTargetMsg.msg",
+    "/home/han/Git_WorkSpace/Horizon_Rm_Vision_26_SP/sp_msgs/src:msg/EnemyStatusMsg.msg",
+    "/home/han/Git_WorkSpace/Horizon_Rm_Vision_26_SP/sp_msgs/src:msg/NavStatusMsg.msg",
+    "/home/han/Git_WorkSpace/Horizon_Rm_Vision_26_SP/sp_msgs/src:msg/NavVelocityMsg.msg"
+  ]
+}

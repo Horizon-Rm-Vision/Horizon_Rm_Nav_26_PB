@@ -24,21 +24,26 @@ class ifGoHome : public BT::ConditionNode
     {
         return{
             BT::InputPort<int>("current_hp"),
-            BT::InputPort<int>("stage_remain_time")
+            BT::InputPort<int>("bullets")
         };
     }
     BT::NodeStatus tick() override
     {
-        int current_hp;
+        int current_hp,bullets;
         if(!getInput("current_hp",current_hp))
         {
             RCLCPP_ERROR(node_->get_logger(),"cant get input blood");
             return BT::NodeStatus::FAILURE;
         }
+        if(!getInput("bullets",bullets))
+        {
+            RCLCPP_ERROR(node_->get_logger(),"cant get input bullets");
+            return BT::NodeStatus::FAILURE;
+        }
         else
         {
             RCLCPP_INFO(node_->get_logger(),"ifGoHome: blood=%d",current_hp);
-            if(current_hp<100)
+            if(current_hp<=100||bullets<=10)
             {
                 return BT::NodeStatus::SUCCESS;
                 RCLCPP_INFO(node_->get_logger(),"ifGoHome: go home");
@@ -48,15 +53,6 @@ class ifGoHome : public BT::ConditionNode
                 return BT::NodeStatus::FAILURE;
             }
         }
-        // if(!getInput("bullets",bullets))
-        // {
-        //     RCLCPP_ERROR(node_->get_logger(),"cant get input bullets");
-        //     return BT::NodeStatus::FAILURE;
-        // }
-        // else
-        // {
-        //     RCLCPP_INFO(node_->get_logger(),"ifGoHome: bullets=%d",bullets);
-        // }
     }
 };
 }

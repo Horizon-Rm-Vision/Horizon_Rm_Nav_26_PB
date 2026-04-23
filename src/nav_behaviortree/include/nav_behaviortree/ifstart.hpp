@@ -31,7 +31,7 @@ class ifStart : public BT::ConditionNode
         int game_progress;
         if(!getInput("game_progress",game_progress))
         {
-            RCLCPP_INFO(node_->get_logger(),"cant get input game_status");
+            RCLCPP_INFO(node_->get_logger(),"cant get input game_progress");
             return BT::NodeStatus::FAILURE;
         }
         switch(game_progress)
@@ -40,10 +40,14 @@ class ifStart : public BT::ConditionNode
                 return BT::NodeStatus::FAILURE;
             case 1:
                 return BT::NodeStatus::FAILURE;
+            case 2:
+                return BT::NodeStatus::FAILURE;
+            case 3:
+                return BT::NodeStatus::FAILURE;
             case 4:
                 return BT::NodeStatus::SUCCESS;
             default:
-                RCLCPP_ERROR(node_->get_logger(),"unknown game_status value: %d",game_progress);
+                RCLCPP_ERROR(node_->get_logger(),"unknown game_progress value: %d",game_progress);
                 return BT::NodeStatus::FAILURE;
         }
     }
