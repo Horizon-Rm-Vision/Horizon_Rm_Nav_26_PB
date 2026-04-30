@@ -10,6 +10,8 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(example_interfaces REQUIRED)
+find_package(sp_msgs REQUIRED)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -27,6 +29,7 @@ add_executable(gimbalcontrol src/gimbalcontrol.cpp)
 target_compile_features(gimbalcontrol PUBLIC c_std_99 cxx_std_17)
 ament_target_dependencies(gimbalcontrol rclcpp nav_msgs)
 ament_target_dependencies(gimbalcontrol std_msgs)
+ament_target_dependencies(gimbalcontrol example_interfaces sp_msgs)
 
 install(TARGETS gimbalcontrol DESTINATION lib/${PROJECT_NAME})
 

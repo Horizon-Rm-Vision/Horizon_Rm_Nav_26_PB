@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4">
+    <BehaviorTree ID="MainTree">
+        <Repeat num_cycles="-1">
+            <ForceSuccess>
+                <Sequence>
+                    <topic2black game_progress="{game_progress}"
+                                stage_remain_time="{stage_remain_time}"
+                                current_hp="{current_hp}"
+                                ally_outpost_hp="{ally_outpost_hp}"
+                                state="{state}"
+                                energy_state="{energy_state}"
+                                yaw="{yaw}"
+                                bullets="{bullets}"/>
+                    <ifStart game_progress="{game_progress}"/>
+                    <WhileDoElse>
+                        <SubTree ID="CheckIfGoHome"/>
+                        <SequenceWithMemory>
+                            <topic2black game_progress="{game_progress}"
+                                    stage_remain_time="{stage_remain_time}"
+                                    current_hp="{current_hp}"
+                                    ally_outpost_hp="{ally_outpost_hp}"
+                                    state="{state}"
+                                    energy_state="{energy_state}"
+                                    yaw="{yaw}"
+                                    bullets="{bullets}"/>
+                            <IfThenElse>
+                                <CheckIfCross ifcross="{ifcross}"/>
+                                <SequenceWithMemory>
+                                    <changeMode form="0"/>
+                                    <GetWaypointByNameAndNavigate waypoint_name="2" z="0"/>
+                                    <CrHome waypoint_name="1" z="0" ifcross="{ifcross}"/>
+                                    <GetWaypointByNameAndNavigate waypoint_name="7" z="180"/>
+                                </SequenceWithMemory>
+                                <Sequence>
+                                    <GetWaypointByNameAndNavigate waypoint_name="7" z="180"/>
+                                </Sequence>
+                            </IfThenElse>
+                        </SequenceWithMemory>
+                        <SequenceWithMemory>
+                            <topic2black game_progress="{game_progress}"
+                                    stage_remain_time="{stage_remain_time}"
+                                    current_hp="{current_hp}"
+                                    ally_outpost_hp="{ally_outpost_hp}"
+                                    state="{state}"
+                                    energy_state="{energy_state}"
+                                    yaw="{yaw}"
+                                    bullets="{bullets}"/>
+                            <IfThenElse>
+                                <CheckIfCross ifcross="{ifcross}"/>
+                                <Sequence>
+                                    <IfThenElse>
+                                        <CheckTime stage_remain_time="{stage_remain_time}"/>
+                                        <Sequence>
+                                            <GetWaypointByNameAndNavigate waypoint_name="3" z="0"/>
+                                        </Sequence>
+                                        <Sequence>
+                                            <changeMode form="0"/>
+                                            <GetWaypointByNameAndNavigate waypoint_name="4" z="180"/>
+                                            <GetWaypointByNameAndNavigate waypoint_name="5" z="180"/>
+                                            <GetWaypointByNameAndNavigate waypoint_name="6" z="180"/>
+                                        </Sequence>
+                                    </IfThenElse>
+                                </Sequence>
+                                <SequenceWithMemory>
+                                    <changeMode form="1"/>
+                                    <GetWaypointByNameAndNavigate waypoint_name="1" z="0"/>
+                                    <CrossQF waypoint_name="2" z="0" ifcross="{ifcross}"/>
+                                    <changeMode form="0"/>
+                                </SequenceWithMemory>
+                            </IfThenElse>
+                        </SequenceWithMemory>
+                    </WhileDoElse>
+                </Sequence>
+            </ForceSuccess>
+        </Repeat>
+    </BehaviorTree>
+    <BehaviorTree ID="CheckIfGoHome">
+        <Sequence>
+            <topic2black game_progress="{game_progress}"
+                    stage_remain_time="{stage_remain_time}"
+                    current_hp="{current_hp}"
+                    ally_outpost_hp="{ally_outpost_hp}"
+                    state="{state}"
+                    energy_state="{energy_state}"
+                    yaw="{yaw}"
+                    bullets="{bullets}"/>
+            <ifGoHome current_hp="{current_hp}"
+                    bullets="{bullets}"/>
+        </Sequence>
+    </BehaviorTree>
+    <!-- <BehaviorTree ID="CheckIfAttack">
+        <Sequence>
+            <topic2black game_progress="{game_progress}"
+                    stage_remain_time="{stage_remain_time}"
+                    current_hp="{current_hp}"
+                    ally_outpost_hp="{ally_outpost_hp}"
+                    x="{x}"
+                    y="{y}"
+                    angle="{angle}"
+                    state="{state}"
+                    energy_state="{energy_state}"
+                    yaw="{yaw}"
+                    bullets="{bullets}"/>
+            <ifattack current_hp="{current_hp}"
+                    bullets="{bullets}"/>
+        </Sequence>
+    </BehaviorTree>
+    <BehaviorTree ID="Attack">
+        <SequenceWithMemory>
+            <topic2black game_progress="{game_progress}"
+                    stage_remain_time="{stage_remain_time}"
+                    current_hp="{current_hp}"
+                    ally_outpost_hp="{ally_outpost_hp}"
+                    x="{x}"
+                    y="{y}"
+                    angle="{angle}"
+                    state="{state}"
+                    energy_state="{energy_state}"
+                    yaw="{yaw}"
+                    bullets="{bullets}"/>
+            <IfThenElse>
+                <CheckIfCross ifcross="{ifcross}"/>
+                <Sequence>
+                    <IfThenElse>
+                        <CheckTime stage_remain_time="{stage_remain_time}"/>
+                        <Sequence>
+                            <GetWaypointByNameAndNavigate waypoint_name="3" z="0"/>
+                        </Sequence>
+                        <Sequence>
+                            <GetWaypointByNameAndNavigate waypoint_name="4" z="180"/>
+                            <GetWaypointByNameAndNavigate waypoint_name="5" z="180"/>
+                            <GetWaypointByNameAndNavigate waypoint_name="6" z="180"/>
+                        </Sequence>
+                    </IfThenElse>
+                </Sequence>
+                <SequenceWithMemory>
+                    <GetWaypointByNameAndNavigate waypoint_name="1" z="180"/>
+                    <CheckGimbalControl yaw="{yaw}" point_id="1"/>
+                    <CrossQF waypoint_name="2" z="0" ifcross="{ifcross}"/>
+                </SequenceWithMemory>
+            </IfThenElse>
+        </SequenceWithMemory>
+    </BehaviorTree>
+    <BehaviorTree ID="GoHome">
+        <SequenceWithMemory>
+            <topic2black game_progress="{game_progress}"
+                    stage_remain_time="{stage_remain_time}"
+                    current_hp="{current_hp}"
+                    ally_outpost_hp="{ally_outpost_hp}"
+                    x="{x}"
+                    y="{y}"
+                    angle="{angle}"
+                    state="{state}"
+                    energy_state="{energy_state}"
+                    yaw="{yaw}"
+                    bullets="{bullets}"/>
+            <IfThenElse>
+                <CheckIfCross ifcross="{ifcross}"/>
+                <SequenceWithMemory>
+                    <GetWaypointByNameAndNavigate waypoint_name="2" z="0"/>
+                    <CheckGimbalControl yaw="{yaw}" point_id="1"/>
+                    <CrHome waypoint_name="1" z="0" ifcross="{ifcross}"/>
+                    <GetWaypointByNameAndNavigate waypoint_name="7" z="180"/>
+                </SequenceWithMemory>
+                <Sequence>
+                    <GetWaypointByNameAndNavigate waypoint_name="7" z="180"/>
+                </Sequence>
+            </IfThenElse>
+        </SequenceWithMemory>
+    </BehaviorTree> -->
+</root>

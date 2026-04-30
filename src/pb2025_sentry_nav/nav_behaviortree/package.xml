@@ -1,15 +1,23 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>shijuepub</name>
+  <name>nav_behaviortree</name>
   <version>0.0.0</version>
   <description>TODO: Package description</description>
-  <maintainer email="1838251642@qq.com">han</maintainer>
+  <maintainer email="han@todo.todo">han</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>behaviortree_cpp</depend>
   <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>rclcpp_components</depend>
   <depend>std_msgs</depend>
+  <depend>nav2_msgs</depend>
+  <depend>sp_msgs</depend>
+  <depend>example_interfaces</depend>
+  <build_depend>wp_map_tools</build_depend>
+  <build_depend>geometry_msgs</build_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 

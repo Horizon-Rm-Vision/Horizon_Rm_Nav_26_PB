@@ -1,0 +1,3 @@
+behaviortree_nav:
+  ros__parameters:
+    tree_xml_file: "/home/horizon/ros_ws6/src/pb2025_sentry_nav/nav_behaviortree/tree/nav.xml"

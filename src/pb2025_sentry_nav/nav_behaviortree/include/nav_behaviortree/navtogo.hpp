@@ -11,6 +11,7 @@
 #include "rclcpp_action/rclcpp_action.hpp"
 #include "std_msgs/msg/string.hpp"
 #include "geometry_msgs/msg/twist.hpp"
+#include "example_interfaces/msg/float32.hpp"
 
 using NavigationAction = nav2_msgs::action::NavigateToPose;
 namespace behaviortree_nav {
@@ -21,7 +22,7 @@ private:
     rclcpp::Node::SharedPtr node_;
     rclcpp::Client<wp_map_tools::srv::GetWaypointByName>::SharedPtr client_;
     rclcpp_action::Client<NavigationAction>::SharedPtr nav_client_;
-    rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr publisher_;
+    rclcpp::Publisher<example_interfaces::msg::Float32>::SharedPtr publisher_;
 
 public:
     GetWaypointByNameAndNavigate(const std::string& name, const BT::NodeConfiguration& config)
@@ -29,8 +30,8 @@ public:
     {
         node_ = rclcpp::Node::make_shared("behaviortree_nav");
         client_ = node_->create_client<wp_map_tools::srv::GetWaypointByName>("waterplus/get_waypoint_name");
-        nav_client_ = rclcpp_action::create_client<NavigationAction>(node_, "navigate_to_pose");
-        publisher_ = node_->create_publisher<geometry_msgs::msg::Twist>("cmd_vel", 10);
+        nav_client_ = rclcpp_action::create_client<NavigationAction>(node_, "/navigate_to_pose");
+        publisher_ = node_->create_publisher<example_interfaces::msg::Float32>("cmd_spin", 1);
     }
 
     static BT::PortsList providedPorts()
@@ -45,13 +46,13 @@ public:
     {
         // 从输入端口获取航点名称
         std::string waypoint_name;
-        geometry_msgs::msg::Twist twist_msg;
+        example_interfaces::msg::Float32 twist_msg;
         if (!getInput("waypoint_name", waypoint_name))
         {
             RCLCPP_ERROR(node_->get_logger(), "Missing required input [waypoint_name]");
             return BT::NodeStatus::FAILURE;
         }
-        if(!getInput("z",twist_msg.angular.z))
+        if(!getInput("z",twist_msg.data))
         {
             RCLCPP_ERROR(node_->get_logger(), "Missing required input [z]");
             return BT::NodeStatus::FAILURE;

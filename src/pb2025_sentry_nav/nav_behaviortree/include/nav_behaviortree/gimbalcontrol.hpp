@@ -40,7 +40,7 @@ class CheckGimbalControl : public BT::ConditionNode
             switch(point_id)
             {
                 case 1:
-                    if(yaw==180.0)
+                    if(yaw==0.0)
                     {
                         std_msgs::msg::Int32 msg;
                         msg.data = 1;

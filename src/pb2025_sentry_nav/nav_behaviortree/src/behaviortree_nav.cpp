@@ -24,17 +24,23 @@ int main(int argc, char *argv[])
     auto node = rclcpp::Node::make_shared("behaviortree_nav");
     
     // BT::Blackboard::Ptr blackboard = BT::Blackboard::create();
-    // 声明参数
-    node->declare_parameter("tree_xml_file", "/home/horizon/ros_ws6/src/nav_behaviortree/tree/nav.xml");
+    // 声明参数（默认值留空，实际值由yaml提供）
+    node->declare_parameter("tree_xml_file", "");
     
     // 获取参数
     std::string tree_xml_file;
     node->get_parameter("tree_xml_file", tree_xml_file);
+    if (tree_xml_file.empty())
+    {
+        RCLCPP_ERROR(node->get_logger(), "Parameter [tree_xml_file] is empty. Please set it in yaml or launch arguments.");
+        rclcpp::shutdown();
+        return 1;
+    }
     
     // 创建行为树工厂
     BT::BehaviorTreeFactory factory;
-    
-    
+    BT::Blackboard::Ptr blackboard = BT::Blackboard::create();
+
     // 注册自定义节点
     factory.registerNodeType<behaviortree_nav::GetWaypointByNameAndNavigate>("GetWaypointByNameAndNavigate");
     factory.registerNodeType<behaviortree_nav::ifattack>("ifattack");
@@ -51,13 +57,17 @@ int main(int argc, char *argv[])
     factory.registerNodeType<behaviortree_nav::CheckIfCross>("CheckIfCross");
     // 从XML文件加载行为树
     RCLCPP_INFO(node->get_logger(), "Loading behavior tree from file: %s", tree_xml_file.c_str());
-    auto tree = factory.createTreeFromFile(tree_xml_file);
+    // auto tree = factory.createTreeFromFile(tree_xml_file);
+    // auto tree = factory.createTree("MainTree");
+    factory.registerBehaviorTreeFromFile(tree_xml_file);
+
+// 创建主行为树（ID 必须与 XML 中 BehaviorTree ID 一致）
+    auto tree = factory.createTree("MainTree", blackboard);
     // BT::Tree tree = factory.createTreeFromFile(tree_xml_file, blackboard);
     
     // 创建Groot2监控器（可选）
     auto groot_monitor = std::make_unique<BT::Groot2Publisher>(tree, 1800);
     // std::thread bt_thread([&]() { tree.tickWhileRunning(); });
-
     // rclcpp::spin(node);  // 主线程处理ROS消息
     // // 执行行为树
     tree.tickWhileRunning();
