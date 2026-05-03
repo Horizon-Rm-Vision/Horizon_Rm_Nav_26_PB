@@ -15,6 +15,7 @@
 #include "std_msgs/msg/string.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include <tf2_ros/static_transform_broadcaster.h>  // 添加头文件
+#include "example_interfaces/msg/float32.hpp"
 
 using NavigateThroughPoses = nav2_msgs::action::NavigateThroughPoses;
 
@@ -29,6 +30,7 @@ private:
     rclcpp::Client<wp_map_tools::srv::GetWaypointByName>::SharedPtr client_;
     rclcpp_action::Client<NavigateThroughPoses>::SharedPtr nav_client_;
     std::shared_ptr<tf2_ros::StaticTransformBroadcaster> tf_static_broadcaster_;  // 静态TF广播器
+    rclcpp::Publisher<example_interfaces::msg::Float32>::SharedPtr publisher_;
 
 public:
     WaypointByName(const std::string& name, const BT::NodeConfiguration& config)
@@ -37,10 +39,9 @@ public:
         node_ = rclcpp::Node::make_shared("behaviortree_nav");
         client_ = node_->create_client<wp_map_tools::srv::GetWaypointByName>("waterplus/get_waypoint_name");
         nav_client_ = rclcpp_action::create_client<NavigateThroughPoses>(node_, "navigate_through_poses");
-
         // 初始化静态TF广播器，发布 base_footprint -> base_link 的恒等变换
         tf_static_broadcaster_ = std::make_shared<tf2_ros::StaticTransformBroadcaster>(node_);
-
+        
         geometry_msgs::msg::TransformStamped transform;
         transform.header.stamp = node_->get_clock()->now();
         transform.header.frame_id = "base_footprint";   // 父坐标系
@@ -52,23 +53,31 @@ public:
         transform.transform.rotation.y = 0.0;
         transform.transform.rotation.z = 0.0;
         transform.transform.rotation.w = 1.0;
-
+        
         tf_static_broadcaster_->sendTransform(transform);
         RCLCPP_INFO(node_->get_logger(), "Published static transform from base_footprint to base_link");
     }
-
+    
     static BT::PortsList providedPorts()
     {
         return { 
             BT::InputPort<std::string>("waypoint_name1"),
             BT::InputPort<std::string>("waypoint_name2"),
             BT::InputPort<std::string>("waypoint_name3"),
-            BT::InputPort<std::string>("waypoint_name4")
+            BT::InputPort<std::string>("waypoint_name4"),
+            BT::InputPort<int>("z")
         }; 
     }
-
+    
     BT::NodeStatus tick() override
     {
+        example_interfaces::msg::Float32 twist_msg;
+        if(!getInput("z",twist_msg.data))
+        {
+            RCLCPP_ERROR(node_->get_logger(), "Missing required input [z]");
+            return BT::NodeStatus::FAILURE;
+        }
+        publisher_->publish(twist_msg);
         // 从输入端口获取9个航点名称
         std::vector<std::string> waypoint_names(4);
         if (!getInput("waypoint_name1", waypoint_names[0]) ||
