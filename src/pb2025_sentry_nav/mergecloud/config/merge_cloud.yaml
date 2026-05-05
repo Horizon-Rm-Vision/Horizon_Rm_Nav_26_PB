@@ -1,0 +1,19 @@
+merge_cloud_node:
+  ros__parameters:
+    cloud1_topic: /odin1_/cloud_raw
+    cloud2_topic: /livox/lidar
+    frame_id: "front_odin1"
+
+    roll1: 0.0
+    pitch1: 0.0
+    yaw1: 0.0
+    tx1: 0.0
+    ty1: 0.0
+    tz1: 0.0
+
+    roll2: 0.5236
+    pitch2: 0.0
+    yaw2: -1.5708
+    tx2: 0.0
+    ty2: 0.0
+    tz2: 0.0

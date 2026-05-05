@@ -19,11 +19,11 @@ def generate_launch_description():
         default_value=os.path.join(config_dir, 'control_command.yaml'),
         description='Path to the control config YAML file'
     )
-    rviz_config_arg = DeclareLaunchArgument(
-        'rviz_config',
-        default_value=os.path.join(config_dir, 'odin_ros2.rviz'),
-        description='Path to RViz2 config file'
-    )
+    # rviz_config_arg = DeclareLaunchArgument(
+    #     'rviz_config',
+    #     default_value=os.path.join(config_dir, 'odin_ros2.rviz'),
+    #     description='Path to RViz2 config file'
+    # )
     num_devices_arg = DeclareLaunchArgument(
         'num_devices',
         default_value='1',
@@ -71,7 +71,8 @@ def generate_launch_description():
         parameters=[{'config_file': LaunchConfiguration('config_file')}]
     )
 
-    nodes = [config_file_arg, rviz_config_arg, num_devices_arg, host_sdk_node]
+    # nodes = [config_file_arg, rviz_config_arg, num_devices_arg, host_sdk_node]
+    nodes = [config_file_arg, num_devices_arg, host_sdk_node]
 
     for i in range(num_devices):
         ns = 'odin1_{}'.format(i)          # e.g. odin1_0, odin1_1
@@ -122,12 +123,12 @@ def generate_launch_description():
         ))
 
     # RViz2
-    nodes.append(Node(
-        package='rviz2',
-        executable='rviz2',
-        name='rviz2',
-        output='screen',
-        arguments=['-d', LaunchConfiguration('rviz_config')]
-    ))
+    # nodes.append(Node(
+    #     package='rviz2',
+    #     executable='rviz2',
+    #     name='rviz2',
+    #     output='screen',
+    #     arguments=['-d', LaunchConfiguration('rviz_config')]
+    # ))
 
     return LaunchDescription(nodes)

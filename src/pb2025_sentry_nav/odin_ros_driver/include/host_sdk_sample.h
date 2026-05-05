@@ -224,11 +224,11 @@ public:
     #ifdef ROS2
         MultiSensorPublisher(rclcpp::Node::SharedPtr node, int camera_idx = 0)
             : node_(node), camera_idx_(camera_idx),
-              ns_("odin1_" + std::to_string(camera_idx)),
-              odom_frame_id_("odom_" + std::to_string(camera_idx)),
-              base_link_frame_id_("odin1_base_link_" + std::to_string(camera_idx)),
-              map_frame_id_("map_" + std::to_string(camera_idx)),
-              imu_frame_id_("imu_link_" + std::to_string(camera_idx)),
+              ns_("odin1_"),
+              odom_frame_id_("camera_init"),
+              base_link_frame_id_("odin1"),
+              map_frame_id_("map_"),
+              imu_frame_id_("odin1"),
               cameraposevisual_ {1.0f, 0.0f, 0.0f, 1.0f} {
             initialize_publishers();
             // initialize_data_logger();
@@ -237,8 +237,8 @@ public:
         MultiSensorPublisher(ros::NodeHandle& nh, int camera_idx = 0)
             : camera_idx_(camera_idx),
               ns_("odin1_" + std::to_string(camera_idx)),
-              odom_frame_id_("odom_" + std::to_string(camera_idx)),
-              base_link_frame_id_("odin1_base_link_" + std::to_string(camera_idx)),
+              odom_frame_id_("camera_init" + std::to_string(camera_idx)),
+              base_link_frame_id_("front_odin1" + std::to_string(camera_idx)),
               map_frame_id_("map_" + std::to_string(camera_idx)),
               imu_frame_id_("imu_link_" + std::to_string(camera_idx)),
               cameraposevisual_(1.0f, 0.0f, 0.0f, 1.0f) {
@@ -1602,11 +1602,11 @@ private:
 
     // Per-device identity
     int camera_idx_ = 0;
-    std::string ns_ = "odin1_0";
-    std::string odom_frame_id_ = "odom_0";
-    std::string base_link_frame_id_ = "odin1_base_link_0";
-    std::string map_frame_id_ = "map_0";
-    std::string imu_frame_id_ = "imu_link_0";
+    std::string ns_ = "odin1";
+    std::string odom_frame_id_ = "camera_init";
+    std::string base_link_frame_id_ = "odin1";
+    std::string map_frame_id_ = "map";
+    std::string imu_frame_id_ = "odin1";
 
     // Binary logger and frame indices
     std::shared_ptr<BinaryDataLogger> data_logger_;
