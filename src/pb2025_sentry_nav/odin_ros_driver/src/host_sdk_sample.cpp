@@ -1222,19 +1222,7 @@ static void lidar_data_callback(const lidar_data_t *data, void *user_data)
 }
 
 static std::string resolve_config_dir() {
-    const std::string package_name = "odin_ros_driver";
-    #ifdef ROS2
-        char* ros_workspace = std::getenv("COLCON_PREFIX_PATH");
-        if (ros_workspace) {
-            std::string workspace_path(ros_workspace);
-            size_t pos = workspace_path.find("/install");
-            if (pos != std::string::npos)
-                return workspace_path.substr(0, pos) + "/src/odin_ros_driver/config";
-        }
-        return ament_index_cpp::get_package_share_directory(package_name) + "/config";
-    #else
-        return ros::package::getPath(package_name) + "/config";
-    #endif
+    return get_package_source_directory() + "/config";
 }
 
 static void lidar_device_callback(const lidar_device_info_t* device, bool attach)
@@ -1303,25 +1291,8 @@ static void lidar_device_callback(const lidar_device_info_t* device, bool attach
             #endif
             return;
         }
-	const std::string package_name = "odin_ros_driver";
-	std::string config_dir = "";
-	#ifdef ROS2
-	    char* ros_workspace = std::getenv("COLCON_PREFIX_PATH");
-	    if (ros_workspace) {
-		std::string workspace_path(ros_workspace);
-		size_t pos = workspace_path.find("/install");
-		if (pos != std::string::npos) {
-		    config_dir = workspace_path.substr(0, pos) + "/src/odin_ros_driver/config";
-		} else {
-		    config_dir = ament_index_cpp::get_package_share_directory(package_name) + "/config";
-		}
-	    } else {
-		config_dir = ament_index_cpp::get_package_share_directory(package_name) + "/config";
-	    }
-	#else
-	    config_dir = ros::package::getPath(package_name) + "/config";
-	#endif
-   		 std::cout << "config_dir"<< config_dir <<std::endl;
+		std::string config_dir = resolve_config_dir();
+		std::cout << "config_dir: " << config_dir << std::endl;
         #ifdef ROS2
             RCLCPP_INFO(rclcpp::get_logger("device_cb"), "Calibration files will be saved to: %s", config_dir.c_str());
         #else

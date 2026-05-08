@@ -28,7 +28,7 @@ register_keys:
   # SDK IMU smooth sending feature
   # When enabled, SDK will send IMU data at precise intervals (default 400Hz) 
   # using a dedicated high-priority thread to reduce jitter and timing variance
-  enable_imu_smooth: 1    # 0: disable SDK IMU smooth sending; 1: enable (default)
+  enable_imu_smooth: 0    # 0: disable SDK IMU smooth sending; 1: enable (default)
 
   # SDK IMU smooth sending frequency in Hz (only effective when enable_imu_smooth = 1)
   imu_smooth_frequency: 400  # 1-1000 Hz, recommended 400 Hz
@@ -79,7 +79,7 @@ register_keys:
   recorddata: 0           # 0: off; 1: on
 
   # Save device runtime status info to ws/src/odin_ros_driver/log/Driver_{drvier_start_time}/Conn_{device_connection_time}/dev_status.csv
-  devstatuslog: 1         # 0: off; 1: on.
+  devstatuslog: 0         # 0: off; 1: on.
 
   save_log: 0 # 0: off; 1: on; 
 

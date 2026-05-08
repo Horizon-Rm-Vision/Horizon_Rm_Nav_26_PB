@@ -23,7 +23,7 @@
         <pose>0 0 0.15 0 0 0</pose>
         <xmacro_block name="rm25_example_robot" sticker_type="${global_armor_sticker_type}" chassis_height="${chassis_height}" gimbal_yaw_height="${gimbal_yaw_height}" gimbal_pitch_height="${gimbal_pitch_height}"/>
         <!--livox-->
-        <xmacro_block name="livox" prefix="front_" parent="gimbal_yaw" pose="-0.039 -0.248 0.236 0 0 0" update_rate="20" samples="1875"/>
+        <xmacro_block name="livox" prefix="front_" parent="gimbal_yaw" pose="-0.039 -0.248 0.236 ${pi/6} 0 0" update_rate="20" samples="1875"/>
 
         <xmacro_block name="odin1" prefix="front_" parent="gimbal_yaw" pose="-0.039 0.248 0.236 0 0 ${pi/2}" update_rate="20" samples="1875"/>
         <!-- <xmacro_block name="odin1" prefix="front_" parent="gimbal_yaw" pose="-0.039 0.248 0.236 0 0 0" update_rate="20" samples="1875"/> -->

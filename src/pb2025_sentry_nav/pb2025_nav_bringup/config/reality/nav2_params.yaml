@@ -24,8 +24,8 @@ point_lio:
     runtime_pos_log_enable: False                       # Option: True
 
     common:
-      lid_topic: "merged_cloud"
-      imu_topic: "/odin1_/imu"
+      lid_topic: "/livox/lidar"                            # the topic of the LiDAR point cloud, should be consistent with the output topic of merge_cloud_node
+      imu_topic: "livox/imu"
       
       con_frame: False                                  # True: if you need to combine several LiDAR frames into one
       con_frame_num: 1                                  # the number of frames combined
@@ -65,9 +65,9 @@ point_lio:
       plane_thr: 0.1                                    # 0.05, the threshold for plane criteria, the smaller, the flatter a plane
       match_s: 81.0
       ivox_grid_resolution: 0.5
-      gravity: [ 0.05732401832938194, 0.2484041154384613, -9.697314262390137 ]            # gravity to be aligned
-      gravity_init: [ 0.05732401832938194, 0.2484041154384613, -9.697314262390137 ]      # preknown gravity in the first IMU body frame, use when imu_en is False or start from a non-stationary state
-      extrinsic_T: [ -0.02663,0.03447,0.02174 ]
+      gravity: [ 0.002196198794990778, -0.4926733374595642, -0.8695356249809265 ]            # gravity to be aligned
+      gravity_init: [ 0.002196198794990778, -0.4926733374595642, -0.8695356249809265 ]      # preknown gravity in the first IMU body frame, use when imu_en is False or start from a non-stationary state
+      extrinsic_T: [ -0.011, -0.02329, -0.04412 ]
       extrinsic_R: [ 1.0, 0.0, 0.0,
                      0.0, 1.0, 0.0,
                      0.0, 0.0, 1.0 ]
@@ -90,7 +90,7 @@ loam_interface:
   ros__parameters:
     use_sim_time: false
     state_estimation_topic: "/odin1_/odometry_highfreq"
-    registered_scan_topic: "merged_cloud_vis"
+    registered_scan_topic: "/merged_cloud"
     odom_frame: "odom"
     base_frame: "base_footprint"
     lidar_frame: "front_odin1" 
@@ -485,7 +485,7 @@ global_costmap:
           obstacle_max_range: 10.0
           obstacle_min_range: 0.1
           queue_size: 500000 #
-          obervation_keep_time: 10.0
+          observation_keep_time: 10.0
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True

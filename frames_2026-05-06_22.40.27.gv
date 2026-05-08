@@ -1,0 +1,7 @@
+digraph G {
+"front_odin1" -> "odin1"[label=" Broadcaster: default_authority\nAverage rate: 10.465\nBuffer length: 4.873\nMost recent transform: 1778078427.254968\nOldest transform: 1778078422.381576\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 1778078427.5493379"[ shape=plaintext ] ;
+}->"front_odin1";
+}

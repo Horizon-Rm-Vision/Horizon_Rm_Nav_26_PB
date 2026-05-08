@@ -225,7 +225,7 @@ public:
         MultiSensorPublisher(rclcpp::Node::SharedPtr node, int camera_idx = 0)
             : node_(node), camera_idx_(camera_idx),
               ns_("odin1_"),
-              odom_frame_id_("camera_init"),
+              odom_frame_id_("front_odin1"),
               base_link_frame_id_("odin1"),
               map_frame_id_("map_"),
               imu_frame_id_("odin1"),
@@ -1603,7 +1603,7 @@ private:
     // Per-device identity
     int camera_idx_ = 0;
     std::string ns_ = "odin1";
-    std::string odom_frame_id_ = "camera_init";
+    std::string odom_frame_id_ = "front_odin1";
     std::string base_link_frame_id_ = "odin1";
     std::string map_frame_id_ = "map";
     std::string imu_frame_id_ = "odin1";
