@@ -19,9 +19,7 @@ class MergeCloudNode : public rclcpp::Node
 {
 public:
   MergeCloudNode()
-  : Node("merge_cloud_node"),
-    tf_buffer_(this->get_clock()),
-    tf_listener_(tf_buffer_)
+  : Node("merge_cloud_node")
   {
     this->declare_parameter<std::string>("cloud1_topic", "/odin1_/cloud_raw");
     this->declare_parameter<std::string>("cloud2_topic", "/livox/lidar");
@@ -66,6 +64,11 @@ public:
     this->get_parameter("use_tf", use_tf_);
     this->get_parameter("tf_source_frame", tf_source_frame_);
     this->get_parameter("tf_target_frame", tf_target_frame_);
+
+    if (use_tf_) {
+      tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
+      tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
+    }
 
     // 订阅两个点云话题（缓存最新帧）
     cloud1_sub_ = this->create_subscription<sensor_msgs::msg::PointCloud2>(
@@ -114,26 +117,34 @@ private:
     }
 
     // cloud1 字段为 x,y,z,rgb，cloud2 字段为 x,y,z,intensity
-    // 统一转为 PointXYZI，cloud1 的 rgb 取灰度作为 intensity
-    pcl::PointCloud<pcl::PointXYZI>::Ptr cloud1(new pcl::PointCloud<pcl::PointXYZI>);
-    pcl::PointCloud<pcl::PointXYZI>::Ptr cloud2(new pcl::PointCloud<pcl::PointXYZI>);
-    if (cloud1_msg) {
+    // 统一转为 PointXYZI，只在源消息时间戳变化时才重新反序列化
+    rclcpp::Time stamp1 = cloud1_msg ? rclcpp::Time(cloud1_msg->header.stamp)
+                                     : rclcpp::Time(0, 0, RCL_ROS_TIME);
+    rclcpp::Time stamp2 = cloud2_msg ? rclcpp::Time(cloud2_msg->header.stamp)
+                                     : rclcpp::Time(0, 0, RCL_ROS_TIME);
+    if (cloud1_msg && stamp1 != cached_cloud1_stamp_) {
+      cached_cloud1_.reset(new pcl::PointCloud<pcl::PointXYZI>);
       pcl::PointCloud<pcl::PointXYZRGB>::Ptr cloud1_rgb(new pcl::PointCloud<pcl::PointXYZRGB>);
       pcl::fromROSMsg(*cloud1_msg, *cloud1_rgb);
-      cloud1->resize(cloud1_rgb->size());
+      cached_cloud1_->resize(cloud1_rgb->size());
       for (size_t i = 0; i < cloud1_rgb->size(); ++i) {
-        cloud1->points[i].x = cloud1_rgb->points[i].x;
-        cloud1->points[i].y = cloud1_rgb->points[i].y;
-        cloud1->points[i].z = cloud1_rgb->points[i].z;
-        // RGB 转灰度 intensity: 0.299*R + 0.587*G + 0.114*B
-        cloud1->points[i].intensity = 0.299f * cloud1_rgb->points[i].r
-                                    + 0.587f * cloud1_rgb->points[i].g
-                                    + 0.114f * cloud1_rgb->points[i].b;
+        cached_cloud1_->points[i].x = cloud1_rgb->points[i].x;
+        cached_cloud1_->points[i].y = cloud1_rgb->points[i].y;
+        cached_cloud1_->points[i].z = cloud1_rgb->points[i].z;
+        cached_cloud1_->points[i].intensity = 0.299f * cloud1_rgb->points[i].r
+                                            + 0.587f * cloud1_rgb->points[i].g
+                                            + 0.114f * cloud1_rgb->points[i].b;
       }
+      cached_cloud1_stamp_ = stamp1;
     }
-    if (cloud2_msg) {
-      pcl::fromROSMsg(*cloud2_msg, *cloud2);
+    if (cloud2_msg && stamp2 != cached_cloud2_stamp_) {
+      cached_cloud2_.reset(new pcl::PointCloud<pcl::PointXYZI>);
+      pcl::fromROSMsg(*cloud2_msg, *cached_cloud2_);
+      cached_cloud2_stamp_ = stamp2;
     }
+
+    if (!cached_cloud1_ && !cached_cloud2_)
+      return;
 
 
     // 定义变换矩阵
@@ -152,7 +163,7 @@ private:
     if (use_tf_ && cloud2_msg) {
       geometry_msgs::msg::TransformStamped tf;
       try {
-        tf = tf_buffer_.lookupTransform(tf_target_frame_, tf_source_frame_,
+        tf = tf_buffer_->lookupTransform(tf_target_frame_, tf_source_frame_,
                                         rclcpp::Time(cloud2_msg->header.stamp));
       } catch (const tf2::TransformException& ex) {
         RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 2000,
@@ -169,11 +180,11 @@ private:
     // 对点云进行坐标变换
     pcl::PointCloud<pcl::PointXYZI>::Ptr cloud1_transformed(new pcl::PointCloud<pcl::PointXYZI>);
     pcl::PointCloud<pcl::PointXYZI>::Ptr cloud2_transformed(new pcl::PointCloud<pcl::PointXYZI>);
-    if (cloud1_msg) {
-      pcl::transformPointCloud(*cloud1, *cloud1_transformed, transform1);
+    if (cached_cloud1_) {
+      pcl::transformPointCloud(*cached_cloud1_, *cloud1_transformed, transform1);
     }
-    if (cloud2_msg) {
-      pcl::transformPointCloud(*cloud2, *cloud2_transformed, transform2);
+    if (cached_cloud2_) {
+      pcl::transformPointCloud(*cached_cloud2_, *cloud2_transformed, transform2);
     }
 
     // 合并点云
@@ -239,6 +250,12 @@ private:
   sensor_msgs::msg::PointCloud2::ConstSharedPtr latest_cloud1_;
   sensor_msgs::msg::PointCloud2::ConstSharedPtr latest_cloud2_;
 
+  // 缓存已转换的 PCL 点云，只在源消息变化时重新反序列化，减少高频堆分配
+  pcl::PointCloud<pcl::PointXYZI>::Ptr cached_cloud1_;
+  pcl::PointCloud<pcl::PointXYZI>::Ptr cached_cloud2_;
+  rclcpp::Time cached_cloud1_stamp_{0, 0, RCL_ROS_TIME};
+  rclcpp::Time cached_cloud2_stamp_{0, 0, RCL_ROS_TIME};
+
   // 变换参数（欧拉角 + 平移
   // 注意两个topic对应的变换矩阵的不同
   double roll1_ = 0.0, pitch1_ = 0.0, yaw1_ = 0.0; // cloud1 的欧拉角（弧度）
@@ -250,8 +267,8 @@ private:
   bool use_tf_ = true;
   std::string tf_source_frame_;
   std::string tf_target_frame_;
-  tf2_ros::Buffer tf_buffer_;
-  tf2_ros::TransformListener tf_listener_;
+  std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+  std::unique_ptr<tf2_ros::TransformListener> tf_listener_;
 };
 
 int main(int argc, char** argv)
