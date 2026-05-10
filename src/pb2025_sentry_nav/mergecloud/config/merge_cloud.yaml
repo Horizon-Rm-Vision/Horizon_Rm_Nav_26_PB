@@ -9,16 +9,14 @@ merge_cloud_node:
     yaw1: 0.0
     tx1: 0.2904
     ty1: -0.01187
-    tz1: -0.02403
-    # roll1: 0.5236
-    # pitch1: 0.0
-    # yaw1: 1.5708
-    # tx1: 0.2904
-    # ty1: -0.01187
-    # tz1: -0.02403
+
     roll2: 0.5236
     pitch2: 0.0
     yaw2: -1.5708
     tx2: 0.0
     ty2: 0.0
     tz2: 0.0
+
+    save_pcd:
+      pcd_save_en: true
+      interval: 2

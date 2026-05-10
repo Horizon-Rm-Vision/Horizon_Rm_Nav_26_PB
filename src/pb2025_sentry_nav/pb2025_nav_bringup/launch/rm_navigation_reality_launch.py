@@ -145,6 +145,12 @@ def generate_launch_description():
         allow_substs=True,
     )
 
+    start_qd_sensor_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(launch_dir, "qd_launch.py")
+        ),
+    )
+
     start_robot_state_publisher_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(launch_dir, "robot_state_publisher_launch.py")
@@ -216,6 +222,7 @@ def generate_launch_description():
     ld.add_action(declare_use_respawn_cmd)
 
     # Add the actions to launch all of the navigation nodes
+    ld.add_action(start_qd_sensor_cmd)
     ld.add_action(start_robot_state_publisher_cmd)
     ld.add_action(bringup_cmd)
     ld.add_action(joy_teleop_cmd)

@@ -14,6 +14,8 @@
 #include <tf2_ros/transform_listener.h>
 #include <geometry_msgs/msg/transform_stamped.hpp>
 #include <Eigen/Dense> // 用于构建变换矩阵
+#include <pcl/io/pcd_io.h>
+#include <filesystem>
 
 class MergeCloudNode : public rclcpp::Node
 {
@@ -42,6 +44,8 @@ public:
     this->declare_parameter<bool>("use_tf", false);
     this->declare_parameter<std::string>("tf_source_frame", "front_odin1");
     this->declare_parameter<std::string>("tf_target_frame", "odin1");
+    this->declare_parameter<bool>("save_pcd.pcd_save_en", false);
+    this->declare_parameter<int>("save_pcd.interval", -1);
 
     this->get_parameter("cloud1_topic", cloud1_topic_);
     this->get_parameter("cloud2_topic", cloud2_topic_);
@@ -70,6 +74,13 @@ public:
       tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
     }
 
+    this->get_parameter("save_pcd.pcd_save_en", pcd_save_en_);
+    this->get_parameter("save_pcd.interval", pcd_save_interval_);
+    if (pcd_save_en_) {
+      pcl_wait_save_.reset(new pcl::PointCloud<pcl::PointXYZI>);
+      RCLCPP_INFO(this->get_logger(), "PCD save enabled, interval: %d scans", pcd_save_interval_);
+    }
+
     // 订阅两个点云话题（缓存最新帧）
     cloud1_sub_ = this->create_subscription<sensor_msgs::msg::PointCloud2>(
       cloud1_topic_, 10,
@@ -81,6 +92,19 @@ public:
     // 发布合并后的点云
     merged_cloud_pub_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("merged_cloud", 10);
 
+  }
+
+  ~MergeCloudNode()
+  {
+    if (pcd_save_en_ && pcl_wait_save_ && !pcl_wait_save_->empty()) {
+      pcd_index_++;
+      std::string filepath = "PCD/scans_" + std::to_string(pcd_index_) + ".pcd";
+      std::error_code ec;
+      std::filesystem::create_directories("PCD", ec);
+      pcl::PCDWriter pcd_writer;
+      pcd_writer.writeBinary(filepath, *pcl_wait_save_);
+      std::cout << "final scan saved to " << filepath << '\n';
+    }
   }
 
 private:
@@ -197,7 +221,24 @@ private:
     merged_msg.header.frame_id = frame_id_;
     merged_msg.header.stamp = this->now();
     merged_cloud_pub_->publish(merged_msg);
-    // RCLCPP_INFO(this->get_logger(), "Published merged cloud with %zu points.", merged_cloud->size());
+
+    // 保存 PCD（仿照 point_lio：累积多帧 → 按间隔保存 → 递增编号）
+    if (pcd_save_en_) {
+      *pcl_wait_save_ += *merged_cloud;
+      scan_wait_num_++;
+      if (!pcl_wait_save_->empty() && pcd_save_interval_ > 0
+          && scan_wait_num_ >= pcd_save_interval_) {
+        pcd_index_++;
+        std::string filepath = "PCD/scans_" + std::to_string(pcd_index_) + ".pcd";
+        std::error_code ec;
+        std::filesystem::create_directories("PCD", ec);
+        pcl::PCDWriter pcd_writer;
+        pcd_writer.writeBinary(filepath, *pcl_wait_save_);
+        std::cout << "current scan saved to " << filepath << '\n';
+        pcl_wait_save_->clear();
+        scan_wait_num_ = 0;
+      }
+    }
   }
 
 
@@ -269,6 +310,13 @@ private:
   std::string tf_target_frame_;
   std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
   std::unique_ptr<tf2_ros::TransformListener> tf_listener_;
+
+  // PCD 保存（仿照 point_lio）
+  bool pcd_save_en_ = false;
+  int pcd_save_interval_ = -1;
+  int pcd_index_ = 0;
+  int scan_wait_num_ = 0;
+  pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_wait_save_;
 };
 
 int main(int argc, char** argv)
